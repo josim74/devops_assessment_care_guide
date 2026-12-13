@@ -2,7 +2,7 @@
 # ------------------------------------------------------------------------------
 # Stage 1: Build stage (compile wheels and install dependencies)
 # ------------------------------------------------------------------------------
-FROM python:3.12.4-alpine3.20 AS builder
+FROM python:3.12.16-alpine3.23 AS builder
 
 WORKDIR /build
 
@@ -13,13 +13,12 @@ COPY app/requirements.txt .
 # build mount). Usage: docker build --secret id=corp_ca,src=/path/to/ca.crt ...
 RUN --mount=type=secret,id=corp_ca,required=false \
     if [ -s /run/secrets/corp_ca ]; then export PIP_CERT=/run/secrets/corp_ca; fi && \
-    pip install --no-cache-dir --upgrade pip==24.1.2 && \
     pip wheel --no-cache-dir --only-binary=:all: --wheel-dir=/build/wheels -r requirements.txt
 
 # ------------------------------------------------------------------------------
 # Stage 2: Final minimal production image
 # ------------------------------------------------------------------------------
-FROM python:3.12.4-alpine3.20 AS runner
+FROM python:3.12.16-alpine3.23 AS runner
 
 ARG APP_VERSION=1.0.0
 
